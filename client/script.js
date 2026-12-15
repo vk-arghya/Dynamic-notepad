@@ -88,12 +88,18 @@ socket.on('text-update', note => {
   refresh(note.updated);
 });
 function connection() {
+  $('#clearAll').disabled = !socket.connected;
   $('#connection').textContent = socket.connected ? 'Live sync' : 'Offline';
   $('#connection').classList.toggle('live', socket.connected);
 }
 socket.on('connect', connection);
 socket.on('disconnect', connection);
 socket.on('connect_error', connection);
+$('#clearAll').onclick = () => {
+  if (confirm('Clear the title, text, drawings, text boxes and images for everyone? This cannot be undone.') && socket.connected) {
+    socket.emit('clear-all');
+  }
+};
 refresh(Date.now());
 
 function setTheme(dark) {

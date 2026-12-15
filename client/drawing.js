@@ -9,6 +9,8 @@ const tools = {
   erase:['eraser','Erase object']
 };
 const panel = $('#options'), viewport = $('article'), sheet = $('#sheet');
+const pageWidth = 1000;
+editor.style.width = pageWidth + 'px';
 const stage = new Konva.Stage({container:'drawing'});
 const layer = new Konva.Layer();
 stage.add(layer);
@@ -179,6 +181,13 @@ window.drawingHistory = command => {
   }
   return true;
 };
+socket.on('cleared', () => {
+  for (const modal of document.querySelectorAll('#boxDialog[open], #cropDialog[open]')) {
+    modal.close('cancel');
+  }
+  use('write');
+  viewport.scrollTop = 0;
+});
 socket.on('drawing',(data,updated) => {
   if (!Array.isArray(data)) return;
   items = data.filter(o => o && ['pen','arrow','line','rect','circle','triangle','box','photo'].includes(o.kind)
@@ -195,7 +204,8 @@ socket.on('drawing',(data,updated) => {
 
 // Render only the visible slice of the page, even for long notes.
 function resize() {
-  zoom = viewport.clientWidth / 1000 || 1;
+  zoom = viewport.clientWidth / pageWidth || 1;
+  editor.style.transform = 'scale(' + zoom + ')';
   stage.size({width:viewport.clientWidth,height:viewport.clientHeight});
   layer.scale({x:zoom,y:zoom});
   const compact = viewport.clientWidth < 550;
@@ -217,8 +227,12 @@ function fitPage() {
     const r = node.getClientRect({relativeTo:layer});
     bottom = Math.max(bottom, r.y+r.height);
   }
-  sheet.style.minHeight = Math.max(viewport.clientHeight, Math.min(100000,bottom*zoom + 48)) + 'px';
+  const height = Math.max(viewport.clientHeight, Math.min(100000,bottom*zoom + 48));
+  editor.style.minHeight = height / zoom + 'px';
+  // Transforms don't resize the scroll area. Include the scaled text height.
+  sheet.style.minHeight = Math.max(height, Math.ceil(editor.getBoundingClientRect().height)) + 'px';
 }
+new ResizeObserver(fitPage).observe(editor);
 new ResizeObserver(resize).observe(viewport);
 viewport.addEventListener('scroll',moveViewport);
 function makeNode(o) {
@@ -239,7 +253,7 @@ function makeNode(o) {
     group.add(new Konva.Image({image:img,width:w,height:h,scaleX:o.flip?-1:1,x:o.flip?w:0}));
   } else if (o.kind === 'box') {
     const text = new Konva.Text({text:o.text,width:w,padding:12,fontSize:o.size,
-      fill:o.color,fontFamily:'Segoe UI, sans-serif',lineHeight:1.3});
+      fill:o.color,fontFamily:'Inter, sans-serif',lineHeight:1.3});
     group.add(new Konva.Rect({...style,width:w,height:Math.max(h,text.height()),cornerRadius:6}),text);
   } else if (o.kind === 'rect') group.add(new Konva.Rect({...style,width:w,height:h}));
   else if (o.kind === 'circle') group.add(new Konva.Ellipse({...style,x:w/2,y:h/2,radiusX:w/2,radiusY:h/2}));
@@ -438,4 +452,7 @@ function crop(obj) {
 }
 resize();
 use('write');
+document.fonts.load('17px Inter').then(() => {
+  if (!draft && items.some(item => item.kind === 'box')) render();
+});
 })();

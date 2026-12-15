@@ -29,6 +29,9 @@ header button { background:var(--paper); border-radius:50%; width:40px; height:4
 button:hover,label:hover { background:var(--hover) }
 #share,#copy { width:auto; padding:0 19px; border-radius:24px; background:var(--accent); color:#241d0d; border:none; font-size:14px; font-weight:600 }
 #share:hover,#copy:hover { background:#ffda65 }
+#clearAll { width:auto; border-radius:24px; padding:0 13px; font-size:14px; font-weight:600; white-space:nowrap; color:#ba2929 }
+.dark #clearAll { color:#ff9494 }
+#clearAll:disabled { opacity:.5; cursor:default }
 main,dialog { background:var(--paper) }
 main { display:flex; flex-direction:column; flex:1 }
 #toolbar { padding:13px 20px; gap:13px; border-bottom:1px solid var(--line); flex-wrap:wrap;  background:var(--paper);  z-index:1 }
@@ -110,8 +113,18 @@ aside [aria-pressed=true] { background:#ffe395; color:#573800 }
 #options select { width:auto; appearance:auto; padding:6px; color:inherit; background:var(--bg); border-radius:7px; color-scheme:inherit }
 #options button { font-size:13px; height:34px }
 article { overflow:auto; overscroll-behavior:contain }
-#sheet { position:relative; min-height:100%; display:flex; flex-direction:column }
-#editor { padding:28px 4%; min-height:inherit; flex:auto; font-size:17px }
+@font-face {
+  font-family:Inter;
+  src:url('/inter.woff2') format('woff2');
+  font-weight:100 900;
+  font-display:swap;
+}
+#sheet { position:relative; min-height:100%; overflow:clip }
+#editor {
+  position:absolute; top:0; left:0; transform-origin:top left;
+  padding:28px 40px; font:17px/1.7 Inter,sans-serif;
+  -webkit-text-size-adjust:none; text-size-adjust:none;
+}
 #drawing { position:absolute; inset:0; pointer-events:none; z-index:1; overflow:hidden }
 .sketch #drawing { pointer-events:auto; touch-action:none; cursor:crosshair }
 .sketch #editor:empty:before { visibility:hidden }
@@ -150,12 +163,13 @@ dialog [value=ok] { background:#ffca39; color:#221b09; padding:0 14px }
   header button { width:34px; height:34px; min-width:34px }
   #share { padding:0 12px; font-size:13px }
   #share svg { display:none }
-  .note { grid-row:2; grid-column:1/-1; margin:0; border:0; padding:0 }
+  .note { grid-row:2; grid-column:1/4; margin:0; border:0; padding:0 }
+  #clearAll { grid-row:2; grid-column:4; padding:0 7px; font-size:13px; gap:4px }
+  #share { justify-self:end }
   #title { font-size:19px }
   .meta { justify-content:space-between; margin-top:2px; font-size:11px }
   aside { width:44px; gap:2px; padding:4px 0 }
   aside button { width:36px; height:36px }
-  #editor { padding:16px; font-size:16px }
   #toolbar,#options,aside { scrollbar-width:none }
   #toolbar select { width:93px; font-size:13px }
   #toolbar { gap:4px }
@@ -175,6 +189,8 @@ dialog [value=ok] { background:#ffca39; color:#221b09; padding:0 14px }
   .brand,.status { display:none }
   header { padding:4px 10px }
   header .note { grid-column:1; grid-row:1; border:0; padding:0; margin:0 }
+  header { grid-template-columns:minmax(0,1fr) repeat(4,auto) }
+  #clearAll { grid-area:auto }
   .meta { gap:12px; flex-wrap:wrap }
   footer { padding-block:2px }
 }
