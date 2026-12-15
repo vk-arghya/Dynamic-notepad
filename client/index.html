@@ -1,0 +1,75 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dynamic Notepad</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="workspace">
+<header>
+  <div class="brand"><span class="logo"></span>Dynamic Notepad</div>
+  <div class="note">
+    <input id="title" placeholder="Untitled Note" aria-label="Note title" maxlength="120">
+    <div class="meta"><time title="Last edited"></time><span id="connection" role="status">Connecting</span></div>
+  </div>
+  <button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><i data-lucide="moon"></i></button>
+  <button id="download" title="Download as text" aria-label="Download as text"><i data-lucide="download"></i></button>
+  <button id="share"><i data-lucide="share"></i>Share</button>
+</header>
+<main>
+  <div class="formatRow"><div id="toolbar" role="group" aria-label="Formatting">
+    <div id="historyTools"></div>
+    <label><select aria-label="Paragraph style" id="format"><option value="p">Body</option><option value="h2">Heading</option><option value="h3">Subheading</option><option value="blockquote">Quote</option></select><i data-lucide="chevron-down"></i></label>
+    <div id="typeTools"></div>
+    <div id="listTools"></div>
+    <div id="alignTools"></div>
+    </div>
+    <button id="expand" title="Focus mode" aria-label="Focus mode"><i data-lucide="maximize-2"></i></button>
+  </div>
+  <section class="work">
+    <aside aria-label="Drawing tools"></aside>
+    <div class="desk">
+      <div id="options" hidden></div>
+      <article>
+        <div id="sheet">
+          <div id="drawing"></div>
+
+    <div id="editor" role="textbox" aria-multiline="true" aria-label="Note content" contenteditable="true" data-placeholder="Start writing…"></div>
+          </div>
+      </article>
+    </div>
+  </section>
+  <div class="status"><span class="activity" aria-hidden="true"><i></i><i></i><i></i></span><span id="counts"></span></div>
+</main>
+<footer><div class="author"><span class="avatar">AG</span><span>Developed by <strong id="developer">Arghya Ghoshal</strong></span></div><nav aria-label="Developer profiles">
+<a href="https://www.linkedin.com/in/arghya-ghoshal-56527529a/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><i data-lucide="linkedin"></i>LinkedIn</a>
+<a href="https://github.com/vk-arghya" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><i data-lucide="github"></i>GitHub</a>
+<a href="https://www.instagram.com/aaarg.hyaaa/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><i data-lucide="instagram"></i>Instagram</a>
+</nav></footer>
+</div>
+<input hidden type="file" accept="image/*" id="photo">
+<dialog><h2>Share this note</h2><p>Anyone who can reach this server can read and edit the same note. Changes are kept until the server restarts.</p><input readonly aria-label="Note URL"><div><button id="close">Close</button><button id="copy">Copy link</button></div></dialog>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/icons.js"></script>
+<script src="/purify.js"></script>
+<dialog id="boxDialog">
+  <form method="dialog"><h2>Text box</h2>
+    <textarea maxlength="3000" rows="5" aria-label="Box text" required></textarea>
+    <div><button value="cancel" formnovalidate>Cancel</button><button value="ok">Apply</button></div>
+  </form>
+</dialog>
+<dialog id="cropDialog">
+  <form method="dialog"><h2>Crop photo</h2>
+    <canvas width="320" height="200"></canvas>
+    <div id="edges"></div>
+    <div><button value="cancel">Cancel</button><button value="ok">Apply crop</button></div>
+  </form>
+</dialog>
+<script src="/konva.js"></script>
+<script src="/script.js"></script>
+<script src="/drawing.js"></script>
+</body>
+</html>
+
