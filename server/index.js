@@ -16,7 +16,12 @@ for (const [url, file] of Object.entries({
 
 let drawing = [];
 let note = { title: '', html: '', updated: Date.now() };
+function updateOnlineCount() {
+  io.emit('online-count', io.of('/').sockets.size);
+}
 io.on('connection', socket => {
+  updateOnlineCount();
+  socket.on('disconnect', updateOnlineCount);
   socket.emit('text-update', note);
   socket.emit('drawing', drawing);
   socket.on('clear-all', () => {

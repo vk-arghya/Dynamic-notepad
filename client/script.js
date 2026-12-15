@@ -87,7 +87,16 @@ socket.on('text-update', note => {
   });
   refresh(note.updated);
 });
+function showOnline(count) {
+  const label = count == null ? 'Online count unavailable' :
+    count + (count === 1 ? ' tab online' : ' tabs online') + ', including yours';
+  $('#onlineCount').textContent = count ?? '?';
+  $('#online').setAttribute('aria-label', label);
+  $('#onlineDetails').textContent = label;
+}
+socket.on('online-count', showOnline);
 function connection() {
+  if (!socket.connected) showOnline(null);
   $('#clearAll').disabled = !socket.connected;
   $('#connection').textContent = socket.connected ? 'Live sync' : 'Offline';
   $('#connection').classList.toggle('live', socket.connected);

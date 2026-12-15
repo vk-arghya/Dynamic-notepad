@@ -12,7 +12,12 @@
   <div class="brand"><span class="logo"></span>Dynamic Notepad</div>
   <div class="note">
     <input id="title" placeholder="Untitled Note" aria-label="Note title" maxlength="120">
-    <div class="meta"><time title="Last edited"></time><span id="connection" role="status">Connecting</span></div>
+    <div class="meta"><time title="Last edited"></time><span id="connection" role="status">Connecting</span>
+      <button id="online" popovertarget="onlineDetails" title="Online now" aria-label="Online count unavailable">
+        <i data-lucide="eye"></i><span id="onlineCount" aria-live="polite">?</span>
+      </button>
+      <div id="onlineDetails" popover>Online count unavailable</div>
+    </div>
   </div>
   <button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><i data-lucide="moon"></i></button>
   <button id="download" title="Download as text" aria-label="Download as text"><i data-lucide="download"></i></button>

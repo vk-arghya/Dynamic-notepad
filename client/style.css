@@ -93,7 +93,17 @@ header,footer,aside { background:#f7f7f9 }
 header { padding:14px 24px; border-bottom:1px solid var(--line) }
 .note { flex:1; min-width:0; border-left:1px solid var(--line); margin-left:16px; padding-left:24px }
 #title { width:100%; font-weight:650; font-size:21px; padding:0; letter-spacing:-.6px }
-.meta { color:var(--muted); align-items:center }
+.meta { color:var(--muted); align-items:center; flex-wrap:wrap; gap:4px 12px }
+#online {
+  width:auto; height:26px; gap:5px; padding:0 8px; border-radius:16px;
+  color:inherit; font:inherit; font-weight:600; font-variant-numeric:tabular-nums;
+}
+#online svg { width:16px; height:16px }
+#onlineDetails {
+  inset:0; margin:auto; padding:16px 22px; border:1px solid var(--line);
+  border-radius:14px; color:var(--ink); background:var(--paper); font-size:14px;
+  box-shadow:0 6px 30px #0002;
+}
 #connection.live:before { animation:glow 2s ease-out infinite; background:#20ce70 }
 @keyframes glow {
   0%,100% { box-shadow:0 0 6px #22d975aa,0 0 0 2px #20ce7022 }
