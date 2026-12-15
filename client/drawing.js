@@ -1,7 +1,7 @@
 ﻿// Drawing coordinates use a shared 1000-unit page width across devices.
 (() => {
 const tools = {
-  write:['type','Write note'], select:['mouse-pointer-2','Select and move'],
+  write:['type','Write note'], pan:['hand','Scroll page'], select:['mouse-pointer-2','Select and move'],
   pen:['pencil','Pencil'], line:['minus','Straight line'], arrow:['move-up-right','Arrow'],
   rect:['square','Rectangle or square'], circle:['circle','Circle or ellipse'],
   triangle:['triangle','Triangle'], box:['text-cursor-input','Text box'],
@@ -43,7 +43,8 @@ function use(key, item) {
   mode = key;
   selected = item;
   draft = null;
-  sheet.classList.toggle('sketch', mode !== 'write');
+  sheet.classList.toggle('pan', mode === 'pan');
+  sheet.classList.toggle('sketch', mode !== 'write' && mode !== 'pan');
   for (const k in buttons) buttons[k].setAttribute('aria-pressed', k === mode);
   controls();
   render();
@@ -52,7 +53,7 @@ window.writeMode = () => { if (mode !== 'write') use('write'); };
 window.boxTexts = () => items.filter(o => o.kind === 'box').map(o => o.text);
 function controls() {
   panel.replaceChildren();
-  panel.hidden = mode === 'write';
+  panel.hidden = mode === 'write' || mode === 'pan';
   const obj = selected || defaults;
   const kind = selected?.kind || mode;
   if (!selected && ['pen','arrow','line'].includes(kind)) obj.border ||= 3;
@@ -186,7 +187,7 @@ socket.on('cleared', () => {
     modal.close('cancel');
   }
   use('write');
-  viewport.scrollTop = 0;
+  viewport.scrollTo(0, 0);
 });
 socket.on('drawing',(data,updated) => {
   if (!Array.isArray(data)) return;
@@ -203,10 +204,42 @@ socket.on('drawing',(data,updated) => {
 });
 
 // Render only the visible slice of the page, even for long notes.
+const pageZoom = $('#pageZoom');
+let fitWidth = false;
+let previousLeft = 0;
+let dragStart;
+sheet.addEventListener('pointerdown', event => {
+  if (mode !== 'pan' || event.pointerType !== 'mouse' || event.button !== 0) return;
+  sheet.setPointerCapture(event.pointerId);
+  dragStart = {x:event.clientX + viewport.scrollLeft, y:event.clientY + viewport.scrollTop};
+});
+sheet.addEventListener('pointermove', event => {
+  if (dragStart && sheet.hasPointerCapture(event.pointerId)) {
+    viewport.scrollTo(dragStart.x - event.clientX, dragStart.y - event.clientY);
+  }
+});
+sheet.addEventListener('lostpointercapture', () => { dragStart = null; });
+pageZoom.onclick = () => {
+  const top = viewport.scrollTop / zoom;
+  if (!fitWidth) previousLeft = viewport.scrollLeft;
+  fitWidth = !fitWidth;
+  resize();
+  viewport.scrollTo(fitWidth ? 0 : previousLeft, top * zoom);
+  moveViewport();
+};
 function resize() {
-  zoom = viewport.clientWidth / pageWidth || 1;
+  const width = viewport.clientWidth;
+  if (!width) return;
+  // Scroll the shared page at normal size instead of reflowing only the text.
+  const displayWidth = fitWidth ? width : Math.max(width, pageWidth);
+  zoom = displayWidth / pageWidth;
+  sheet.style.width = displayWidth + 'px';
+  pageZoom.hidden = width >= pageWidth;
+  pageZoom.textContent = fitWidth ? '100%' : 'Fit';
+  pageZoom.title = fitWidth ? 'Show at normal size' : 'Fit whole page width';
+  pageZoom.setAttribute('aria-label', pageZoom.title);
   editor.style.transform = 'scale(' + zoom + ')';
-  stage.size({width:viewport.clientWidth,height:viewport.clientHeight});
+  stage.size({width:displayWidth,height:viewport.clientHeight});
   layer.scale({x:zoom,y:zoom});
   const compact = viewport.clientWidth < 550;
   handles.anchorSize(compact ? 11 : 12);
@@ -394,9 +427,9 @@ $('#photo').onchange = async event => {
     const bitmap = await createImageBitmap(file);
     const obj = newObject('photo',0,(viewport.scrollTop+36)/zoom);
     obj.src = jpeg(bitmap,0,0,bitmap.width,bitmap.height);
-    obj.w = Math.min(600,viewport.clientHeight*.6/zoom*bitmap.width/bitmap.height);
+    obj.w = Math.min(600,viewport.clientWidth*.85/zoom,viewport.clientHeight*.6/zoom*bitmap.width/bitmap.height);
     obj.h = obj.w*bitmap.height/bitmap.width;
-    obj.x = (1000-obj.w)/2;
+    obj.x = (viewport.scrollLeft + viewport.clientWidth/2)/zoom - obj.w/2;
     bitmap.close();
     insert(obj);
   } catch {

@@ -129,6 +129,10 @@ article { overflow:auto; overscroll-behavior:contain }
   font-weight:100 900;
   font-display:swap;
 }
+#pageZoom { flex:none; padding:0 8px; font-size:13px; font-weight:600 }
+#pageZoom[hidden] { display:none }
+#sheet.pan #editor { pointer-events:none }
+#sheet.pan { cursor:grab; touch-action:pan-x pan-y pinch-zoom }
 #sheet { position:relative; min-height:100%; overflow:clip }
 #editor {
   position:absolute; top:0; left:0; transform-origin:top left;
@@ -205,7 +209,7 @@ dialog [value=ok] { background:#ffca39; color:#221b09; padding:0 14px }
   footer { padding-block:2px }
 }
 @media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after { animation:none!important; transition:none!important; transform:none!important }
+  *,*::before,*::after { animation:none!important; transition:none!important }
 }
 .formatRow { display:flex; align-items:center; border-bottom:1px solid var(--line); padding-right:10px }
 #toolbar { border:0; flex:1; min-width:0 }
